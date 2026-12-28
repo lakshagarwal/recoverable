@@ -283,6 +283,16 @@ def _settle_stale(store: Store, home: str, older_than: float = SETTLE_AFTER) -> 
         waiting = [os.path.join(folder, n) for n in os.listdir(folder)]
     except OSError:
         return ""
+
+    def _when(path: str) -> float:
+        try:
+            with open(path) as f:
+                m = store.load(f.read())
+            return float(m["time"]) if m and "time" in m else 0.0
+        except OSError:
+            return 0.0
+
+    waiting.sort(key=_when)
     for p in waiting:
         if time.monotonic() > stop:
             break  # the rest can wait for the next command
